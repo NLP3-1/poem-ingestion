@@ -1,0 +1,7 @@
+# Зафиксированные зависимости для Python 3.13
+colorama==0.4.6 ; sys_platform == "win32"
+iniconfig==2.3.0
+packaging==25.0
+pluggy==1.6.0
+pytest==8.3.5
+setuptools==80.9.0

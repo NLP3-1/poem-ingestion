@@ -1,0 +1,4 @@
+samples/txt/binary.txt binary
+samples/txt/crlf.txt -text
+samples/txt/indent.txt -text
+samples/txt/utf8_bom.txt -text
