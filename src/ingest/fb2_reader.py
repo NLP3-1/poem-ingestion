@@ -61,13 +61,14 @@ def _poem_metadata(poem: ET.Element) -> tuple[str | None, str | None, str | None
 
 
 def _line(
-    section: Fb2Section, element: ET.Element, *, in_poem: bool = False, title: bool = False
+    section: Fb2Section, element: ET.Element, *, poem_start_line: int | None = None, title: bool = False
 ) -> Line:
     number = len(section.lines) + 1
     text = _text(element)
     hints: dict[str, str | int | float | bool] = {"tag": element.tag}
-    if in_poem:
+    if poem_start_line is not None:
         hints["in_poem"] = True
+        hints["poem_start_line"] = poem_start_line
     if title or element.tag in ("title", "subtitle"):
         hints["is_title"] = True
     line = Line(
@@ -82,25 +83,34 @@ def _line(
 
 
 def _add_poem(section: Fb2Section, poem: ET.Element) -> None:
+    poem_start_line = len(section.lines) + 1
+    stanza_index = 0
     stanzas: list[list[Line]] = []
     for child in poem:
         if child.tag == "stanza":
+            stanza_index += 1
             stanza = []
             for item in child:
                 if item.tag in ("v", "p", "empty-line", "subtitle", "title"):
-                    line = _line(section, item, in_poem=True)
+                    line = _line(section, item, poem_start_line=poem_start_line)
+                    line.hints["stanza_index"] = stanza_index
                     if item.tag == "v" and not line.is_blank:
                         stanza.append(line)
             if stanza:
                 stanzas.append(stanza)
         elif child.tag in ("v", "p", "empty-line", "subtitle"):
             # Неполную разметку сохраняем для проверки детектором в K4.
-            _line(section, child, in_poem=True)
+            _line(section, child, poem_start_line=poem_start_line)
+    if len(section.lines) < poem_start_line:
+        return
+
+    title, author, translator, date = _poem_metadata(poem)
+    if title:
+        section.lines[poem_start_line - 1].hints["poem_title"] = title
     if not stanzas:
         return
 
     first, last = stanzas[0][0], stanzas[-1][-1]
-    title, author, translator, date = _poem_metadata(poem)
     year = re.search(r"(?<!\d)(\d{4})(?!\d)", date or "")
     if date:
         first.hints["date"] = date

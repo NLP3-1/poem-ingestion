@@ -66,6 +66,40 @@ def test_k4_mixed_fixture_keeps_all_three_cases():
     assert false_positive.lines[0].text.startswith("До следующего поезда")
 
 
+def test_fallback_keeps_poem_title_without_verse_tags(tmp_path):
+    path = tmp_path / "paragraph-poem.fb2"
+    path.write_text(
+        "<FictionBook><body><section><poem>"
+        "<title><p>Первый <emphasis>снег</emphasis></p><p>Подзаголовок</p></title>"
+        "<p>Тихо падает снег</p><p>Исчезают следы</p>"
+        "</poem></section></body></FictionBook>",
+        encoding="utf-8",
+    )
+    section, = read_fb2(path, _LIMITS)
+    assert not section.candidates
+    assert [line.text for line in section.lines] == ["Тихо падает снег", "Исчезают следы"]
+    assert section.lines[0].hints["poem_title"] == "Первый снег\nПодзаголовок"
+    assert [line.hints["poem_start_line"] for line in section.lines] == [1, 1]
+
+
+def test_fallback_distinguishes_stanzas_and_adjacent_poems(tmp_path):
+    path = tmp_path / "stanzas.fb2"
+    path.write_text(
+        "<FictionBook><body><section>"
+        "<poem><stanza><p>Строка первая</p><p>Строка вторая</p></stanza>"
+        "<stanza><p>Строка третья</p></stanza></poem>"
+        "<poem><stanza><p>Строка нового стихотворения</p></stanza></poem>"
+        "</section></body></FictionBook>",
+        encoding="utf-8",
+    )
+    section, = read_fb2(path, _LIMITS)
+    assert not section.candidates
+    assert [line.source.start_line for line in section.lines] == [1, 2, 3, 4]
+    assert [
+        (line.hints["poem_start_line"], line.hints["stanza_index"]) for line in section.lines
+    ] == [(1, 1), (1, 1), (1, 2), (4, 1)]
+
+
 def test_nested_sections_in_source_order_without_repeated_lines(tmp_path):
     path = tmp_path / "nested.fb2"
     path.write_text(
