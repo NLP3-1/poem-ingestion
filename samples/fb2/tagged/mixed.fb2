@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+  <body>
+    <section>
+      <poem>
+        <stanza><v>Тихо вечер догорает,</v><v>Свет ложится на порог.</v></stanza>
+      </poem>
+    </section>
+    <section>
+      <p>Ветер листья поднимает,</p>
+      <p>Сад укрылся между строк.</p>
+    </section>
+    <section>
+      <poem>
+        <stanza>
+          <v>До следующего поезда оставалось почти два часа.</v>
+          <v>Мария решила подождать у знакомых и по дороге купила хлеб.</v>
+        </stanza>
+      </poem>
+    </section>
+  </body>
+</FictionBook>
