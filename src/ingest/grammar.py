@@ -14,6 +14,7 @@ _WORD = re.compile(r"[А-Яа-яЁё]+(?:[-‑][А-Яа-яЁё]+)*")
 class GrammarEvidence:
     nominal_phrase: bool
     connected_phrase: bool
+    subject_verb_pair: bool = False
 
 
 @lru_cache(maxsize=1)
@@ -33,6 +34,7 @@ def _analyze(words: tuple[str, ...]) -> GrammarEvidence:
     return GrammarEvidence(
         bool({"NOUN", "PROPN"} & set(positions)) and all(pos in nominal for pos in positions),
         bool({"VERB", "AUX"} & set(positions)) and bool({"PRON", "ADP", "SCONJ", "CCONJ"} & set(positions)),
+        len(positions) == 2 and positions[0] in {"NOUN", "PROPN", "PRON"} and positions[1] in {"VERB", "AUX"},
     )
 
 

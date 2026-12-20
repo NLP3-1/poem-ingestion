@@ -148,12 +148,10 @@ def _row(line: Line) -> _Row:
     tag = str(hints.get("tag", "")).casefold().rsplit("}", 1)[-1].rsplit("/", 1)[-1].rsplit(":", 1)[-1]
     title_hint = (hints.get("is_title") is True or hints.get("title") is True
                   or tag == "title" or any(value in style for value in _TITLE_STYLES))
-    verse_line_hint = (hints.get("is_verse") is True or tag in {"v", "stanza"}
-                       or any(value in style for value in _VERSE_STYLES))
-    verse_hint = verse_line_hint or tag == "poem" or hints.get("is_poem") is True
-    prose_hint = (hints.get("is_prose") is True or "prose" in style or "проза" in style
-                  or (line.source.format == SourceFormat.FB2 and tag == "p"
-                      and not title_hint and not verse_line_hint))
+    verse_line_hint = hints.get("is_verse") is True or any(value in style for value in _VERSE_STYLES)
+    # FB2 tags are structural evidence and may contain either verse or prose.
+    verse_hint = verse_line_hint or tag in {"v", "stanza", "poem"} or hints.get("is_poem") is True
+    prose_hint = hints.get("is_prose") is True or "prose" in style or "проза" in style
     indent = line.indent or line.text[:len(line.text) - len(line.text.lstrip(" \t"))]
     return _Row(line, text, count, ending, len(indent.expandtabs(4)),
                 text.rstrip('»”\"\')]').endswith(_TERMINAL), bool(_LIST.match(text)),
@@ -247,9 +245,14 @@ def _classify(rows: list[_Row], features: dict[str, float],
     # A sequence of one-word fragments can be genuine word-by-word free verse.
     # Nominal enumerations and connected grammatical phrases are different cases.
     if sum(row.words <= 1 for row in rows) * 2 >= n:
-        if (all(row.russian_words == row.words for row in rows)
-                and analyze_grammar(" ".join(row.text for row in rows)).connected_phrase):
-            return "verse", "connected_word_by_word_verse"
+        if all(row.russian_words == row.words for row in rows):
+            grammar = analyze_grammar(" ".join(row.text for row in rows))
+            if grammar.connected_phrase:
+                return "verse", "connected_word_by_word_verse"
+            if (n == 2 and all(row.words == 1 for row in rows)
+                    and rows[0].line.source.format == SourceFormat.RAW_TEXT
+                    and not rows[0].terminal and grammar.subject_verb_pair):
+                return "verse", "short_couplet"
         features["is_enumeration"] = 1.0
         return "prose", "enumeration"
     if prosody is not None:
