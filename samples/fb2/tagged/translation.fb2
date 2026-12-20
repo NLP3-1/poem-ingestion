@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+  <description>
+    <title-info>
+      <genre>poetry</genre>
+      <author><first-name>Анна</first-name><last-name>Лесная</last-name></author>
+      <book-title>Избранные переводы</book-title>
+      <lang>ru</lang>
+      <src-lang>en</src-lang>
+      <translator><first-name>Лев</first-name><last-name>Речной</last-name></translator>
+    </title-info>
+    <document-info>
+      <author><nickname>Пример</nickname></author>
+      <date value="2026-01-01">2026</date>
+      <id>sample-Избранные-переводы</id>
+      <version>1.0</version>
+    </document-info>
+  </description>
+  <body>
+    <section>
+      <poem>
+        <title><p>Берег</p></title>
+        <stanza><v>Вдоль берега плывёт туман,</v><v>За ним проснулся океан.</v></stanza>
+        <text-author>Джон Рид</text-author>
+        <text-author>Перевод: Ольга Озёрная</text-author>
+        <date value="1910-01-01">1910</date>
+      </poem>
+    </section>
+  </body>
+</FictionBook>
