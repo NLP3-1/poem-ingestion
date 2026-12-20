@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
-from .demo_detector import find_poems
+from .detector import find_poems
 from .file_validation import validate_upload
 from .models import (
     ArchiveLimits,

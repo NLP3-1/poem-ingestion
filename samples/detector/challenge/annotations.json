@@ -1,0 +1,29 @@
+[
+  {"file": "01_unpunctuated_prose.txt", "split": "holdout", "poems": []},
+  {"file": "02_two_untitled_poems.txt", "split": "holdout", "poems": [
+    {"title": null, "section_id": "main", "start_line": 1, "end_line": 4, "stanzas": [[1, 2, 3, 4]]},
+    {"title": null, "section_id": "main", "start_line": 6, "end_line": 9, "stanzas": [[6, 7, 8, 9]]}
+  ]},
+  {"file": "03_short_opening_line.txt", "split": "holdout", "poems": [
+    {"title": null, "section_id": "main", "start_line": 1, "end_line": 5, "stanzas": [[1, 2, 3, 4, 5]]}
+  ]},
+  {"file": "04_mixed_without_blanks.txt", "split": "holdout", "poems": [
+    {"title": null, "section_id": "main", "start_line": 4, "end_line": 7, "stanzas": [[4, 5, 6, 7]]}
+  ]},
+  {"file": "05_blank_verse.txt", "split": "holdout", "poems": [
+    {"title": null, "section_id": "main", "start_line": 1, "end_line": 4, "stanzas": [[1, 2, 3, 4]]}
+  ]},
+  {"file": "06_single_word_free_verse.txt", "split": "holdout", "poems": [
+    {"title": null, "section_id": "main", "start_line": 1, "end_line": 5, "stanzas": [[1, 2, 3, 4, 5]]}
+  ]},
+  {"file": "07_staircase_reset.txt", "split": "holdout", "poems": [
+    {"title": "Следы на воде", "section_id": "main", "start_line": 3, "end_line": 9, "stanzas": [[3, 4, 5], [7, 8, 9]]}
+  ]},
+  {"file": "08_marked_stress.txt", "split": "holdout", "poems": [
+    {"title": null, "section_id": "main", "start_line": 1, "end_line": 4, "stanzas": [[1, 2, 3, 4]]}
+  ]},
+  {"file": "09_rhythmic_prose.txt", "split": "holdout", "poems": []},
+  {"file": "10_multiline_title.txt", "split": "holdout", "poems": [
+    {"title": "Почему я перестал писать письма\nи оставил старый дом?", "section_id": "main", "start_line": 4, "end_line": 7, "stanzas": [[4, 5, 6, 7]]}
+  ]}
+]

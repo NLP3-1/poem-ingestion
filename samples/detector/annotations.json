@@ -1,0 +1,44 @@
+[
+  {
+    "file": "../txt/poem.txt", "split": "dev",
+    "poems": [{"title": "Вечер у реки", "section_id": "main", "start_line": 3, "end_line": 6, "stanzas": [[3, 4, 5, 6]]}]
+  },
+  {
+    "file": "../txt/three_poems.txt", "split": "dev",
+    "poems": [
+      {"title": "Вечер у реки", "section_id": "main", "start_line": 5, "end_line": 8, "stanzas": [[5, 6, 7, 8]]},
+      {"title": "Сад в мае", "section_id": "main", "start_line": 14, "end_line": 17, "stanzas": [[14, 15, 16, 17]]},
+      {"title": "Дорога", "section_id": "main", "start_line": 23, "end_line": 31, "stanzas": [[23, 24, 25, 26], [28, 29, 30, 31]]}
+    ]
+  },
+  {"file": "../txt/prose.txt", "split": "dev", "poems": []},
+  {
+    "file": "staircase.txt", "split": "dev",
+    "poems": [{"title": "Лестница дождя", "section_id": "main", "start_line": 3, "end_line": 11, "stanzas": [[3, 4, 5, 7], [9, 10, 11]]}]
+  },
+  {
+    "file": "long_title.txt", "split": "dev",
+    "poems": [{"title": "О том как мы однажды ушли из маленького северного города чтобы увидеть море и вернуться домой к началу осени много лет спустя", "section_id": "main", "start_line": 3, "end_line": 6, "stanzas": [[3, 4, 5, 6]]}]
+  },
+  {
+    "file": "white_verse.txt", "split": "holdout",
+    "poems": [{"title": "Когда погасли окна", "section_id": "main", "start_line": 3, "end_line": 6, "stanzas": [[3, 4, 5, 6]]}]
+  },
+  {"file": "short_prose.txt", "split": "holdout", "poems": []},
+  {
+    "file": "adjacent_prose.txt", "split": "holdout",
+    "poems": [{"title": null, "section_id": "main", "start_line": 2, "end_line": 3, "stanzas": [[2, 3]]}]
+  },
+  {
+    "file": "validation_mixed.txt", "split": "validation",
+    "poems": [
+      {"title": "Морской берег", "section_id": "main", "start_line": 5, "end_line": 8, "stanzas": [[5, 6, 7, 8]]},
+      {"title": null, "section_id": "main", "start_line": 11, "end_line": 14, "stanzas": [[11, 12, 13, 14]]}
+    ]
+  },
+  {"file": "validation_prose.txt", "split": "validation", "poems": []},
+  {
+    "file": "validation_couplet.txt", "split": "validation",
+    "poems": [{"title": null, "section_id": "main", "start_line": 1, "end_line": 2, "stanzas": [[1, 2]]}]
+  }
+]
