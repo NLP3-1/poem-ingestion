@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+  <description>
+    <title-info>
+      <genre>poetry</genre>
+      <author><first-name>Анна</first-name><last-name>Лесная</last-name></author>
+      <book-title>Времена года</book-title>
+      <lang>ru</lang>
+    </title-info>
+    <document-info>
+      <author><nickname>Пример</nickname></author>
+      <date value="2026-01-01">2026</date>
+      <id>sample-Времена-года</id>
+      <version>1.0</version>
+    </document-info>
+  </description>
+  <body>
+    <section>
+      <title><p>Первая встреча</p></title>
+      <epigraph>
+        <poem>
+          <title><p>Зима</p></title>
+          <stanza><v>Снег летит у фонаря,</v><v>Сад уснул до января.</v></stanza>
+          <text-author>Иван Зимин</text-author>
+          <date value="2001-02-14">14 февраля 2001</date>
+        </poem>
+      </epigraph>
+      <p>Письмо пришло в конце апреля.</p>
+    </section>
+    <section>
+      <cite>
+        <poem>
+          <title><p>Весна</p></title>
+          <stanza><v>Синий лёд уплыл с реки,</v><v>Зазвенели ручейки.</v></stanza>
+          <stanza><v>И в оконце на рассвете</v><v>Солнце первыми заметят дети.</v></stanza>
+          <text-author>Мария Летова</text-author>
+          <date>Весна 2003 года</date>
+        </poem>
+      </cite>
+    </section>
+  </body>
+</FictionBook>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+  <description>
+    <title-info>
+      <genre>poetry</genre>
+      <author><first-name>Анна</first-name><last-name>Лесная</last-name></author>
+      <book-title>На станции</book-title>
+      <lang>ru</lang>
+    </title-info>
+    <document-info>
+      <author><nickname>Пример</nickname></author>
+      <date value="2026-01-01">2026</date>
+      <id>sample-На-станции</id>
+      <version>1.0</version>
+    </document-info>
+  </description>
+  <body>
+    <section>
+      <p>Мария дошла до станции и увидела, что касса уже закрылась. Она посмотрела на расписание и позвонила соседу.</p>
+      <empty-line/>
+      <p>До следующего поезда оставалось почти два часа.</p>
+      <p>Мария решила подождать у знакомых и по дороге купила хлеб.</p>
+      <empty-line/>
+      <p>Обратно она шла тем же маршрутом.</p>
+    </section>
+  </body>
+</FictionBook>
