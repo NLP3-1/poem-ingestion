@@ -5,7 +5,7 @@ import pytest
 
 from ingest import IngestService
 from ingest.fb2_reader import read_fb2
-from ingest.models import Document, ExtractionResult, InputKind, PoemMetadata, QueryResult, SourceFormat, Status
+from ingest.models import ArchiveLimits, Document, ExtractionResult, InputKind, PoemMetadata, QueryResult, SourceFormat, Status
 from ingest.paste import classify_input, submit_poem
 
 
@@ -43,6 +43,26 @@ def test_k4_can_pass_each_section_to_detector_without_losing_coordinates(tmp_pat
     result = IngestService(read_fb2=read_fb2, extract_fb2=check_sections).extract_poems_from_file(path)
     assert result.status == Status.OK
     assert [poem.source.section_id for poem in result.poems] == ["body/1", "body/2"]
+
+
+def test_fb2_xml_wrapping_keeps_one_line_per_verse_element(tmp_path):
+    path = tmp_path / "wrapped.fb2"
+    path.write_text(
+        "<FictionBook><body><section><poem><stanza>"
+        "<v>    Ветер листья\n  поднимает,</v><v>Сад укрылся между строк.</v>"
+        "</stanza></poem></section></body></FictionBook>",
+        encoding="utf-8",
+    )
+
+    section, = read_fb2(path, ArchiveLimits())
+    assert [line.text for line in section.lines] == [
+        "    Ветер листья поднимает,", "Сад укрылся между строк.",
+    ]
+    document = Document("wrapped", SourceFormat.FB2, section.lines, section.metadata)
+    poem, = IngestService().detector(document)
+    assert poem.source == section.candidates[0].source
+    assert poem.stanzas == [section.lines]
+    assert poem.stanzas[0][0].indent == "    "
 
 
 def test_service_discards_partial_result_on_broken_xml(tmp_path):

@@ -1,0 +1,12 @@
+[
+  {"file": "wrapped_prose.txt", "split": "dev", "poems": []},
+  {"file": "cities.txt", "split": "dev", "poems": []},
+  {"file": "sentence_verse.txt", "split": "dev", "poems": [{"title": null, "section_id": "main", "start_line": 1, "end_line": 4, "stanzas": [[1, 2, 3, 4]]}]},
+  {"file": "inline_title.txt", "split": "dev", "poems": [{"title": "Зимний вечер", "section_id": "main", "start_line": 2, "end_line": 5, "stanzas": [[2, 3, 4, 5]]}]},
+  {"file": "multi_fragment_ladder.txt", "split": "dev", "poems": [{"title": "Лесенка", "section_id": "main", "start_line": 3, "end_line": 8, "stanzas": [[3, 5, 7, 8]]}]},
+  {"file": "long_line.txt", "split": "dev", "poems": [{"title": null, "section_id": "main", "start_line": 1, "end_line": 5, "stanzas": [[1, 2, 3, 4, 5]]}]},
+  {"file": "check_inventory.txt", "split": "validation", "poems": []},
+  {"file": "check_lowercase.txt", "split": "validation", "poems": [{"title": null, "section_id": "main", "start_line": 1, "end_line": 4, "stanzas": [[1, 2, 3, 4]]}]},
+  {"file": "check_mixed.txt", "split": "validation", "poems": [{"title": "Песчаный берег", "section_id": "main", "start_line": 5, "end_line": 8, "stanzas": [[5, 6, 7, 8]]}]},
+  {"file": "check_staircase.txt", "split": "validation", "poems": [{"title": "На рассвете", "section_id": "main", "start_line": 3, "end_line": 10, "stanzas": [[3, 4, 5, 6], [8, 9, 10]]}]}
+]

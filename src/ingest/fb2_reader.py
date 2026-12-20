@@ -65,6 +65,13 @@ def _line(
 ) -> Line:
     number = len(section.lines) + 1
     text = _text(element)
+    if "\n" in text or "\r" in text:
+        # One FB2 element represents one line even if its XML text is wrapped.
+        physical_lines = re.split(r"\r\n?|\n", text)
+        first = physical_lines[0]
+        indent = first[:len(first) - len(first.lstrip(" \t"))] if first.strip() else ""
+        fragments = (part.strip(" \t") for part in physical_lines)
+        text = indent + " ".join(part for part in fragments if part)
     hints: dict[str, str | int | float | bool] = {"tag": element.tag}
     if poem_start_line is not None:
         hints["in_poem"] = True

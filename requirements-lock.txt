@@ -1,7 +1,17 @@
 # Зафиксированные зависимости для Python 3.13
+anyseg==0.6.0
+anyts==1.0.1
 colorama==0.4.6 ; sys_platform == "win32"
 iniconfig==2.3.0
+numpy==2.5.5
 packaging==25.0
+pandas==3.1.2
 pluggy==1.6.0
 pytest==8.3.5
+python-dateutil==4.0.0
+rumorph==0.8.0
+rusyntax==0.3.0
+ruts==1.0.0
+scipy==1.18.1
 setuptools==80.9.0
+tzdata==2026.6 ; sys_platform == "win32"

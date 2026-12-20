@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from ingest.demo_detector import find_poems
+from ingest.demo_detector import find_poems as demo_find_poems
+from ingest.detector import find_poems
 from ingest.models import InputKind, Poem, PoemMetadata, SourceFormat, Status
 from ingest.paste import classify_input, submit_poem
 
@@ -13,9 +14,10 @@ _CASES = json.loads((_SAMPLES / "cases.json").read_text(encoding="utf-8"))
 _MODES = json.loads((_SAMPLES / "modes.json").read_text(encoding="utf-8"))
 
 
+@pytest.mark.parametrize("detector", [demo_find_poems, find_poems], ids=["demo", "k2"])
 @pytest.mark.parametrize("case", _CASES, ids=[case["id"] for case in _CASES])
-def test_paste_examples_with_demo_detector(case):
-    result = submit_poem(case["text"], find_poems)
+def test_paste_examples(case, detector):
+    result = submit_poem(case["text"], detector)
     if case["expected"] == "ok":
         assert result.status == Status.OK
         assert len(result.poems) == 1
