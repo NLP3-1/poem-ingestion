@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+  <body>
+    <section>
+      <epigraph>
+        <p>Снег летит у фонаря,</p>
+        <p>Сад уснул до января.</p>
+        <text-author>Иван Зимин</text-author>
+      </epigraph>
+      <section>
+        <cite>
+          <p>Снег летит у фонаря,</p>
+          <p>Сад уснул до января.</p>
+        </cite>
+      </section>
+      <cite>
+        <p>Совет рассмотрел предложение и поручил секретарю подготовить ответ.</p>
+        <p>Срок отправки письма указан в протоколе последнего заседания.</p>
+      </cite>
+    </section>
+  </body>
+</FictionBook>
