@@ -96,6 +96,57 @@ def test_poem_title_survives_when_no_v_tags_are_present(service, tmp_path):
     assert poem.stanzas == [section.lines]
 
 
+def test_tagged_short_couplet_survives_fb2_validation(service, tmp_path):
+    path = tmp_path / "short-couplet.fb2"
+    path.write_text(
+        "<FictionBook><body><section><poem><title><p>Зима</p></title>"
+        "<stanza><v>Снег</v><v>Идёт</v></stanza></poem></section></body></FictionBook>",
+        encoding="utf-8",
+    )
+
+    section, = read_fb2(path, ArchiveLimits())
+    tagged, = section.candidates
+    result = service.extract_poems_from_file(path)
+    assert result.status == Status.OK
+    assert result.poems == [tagged]
+
+
+def test_recovered_line_groups_respect_fb2_stanza_boundaries(service, tmp_path):
+    path = tmp_path / "staircase.fb2"
+    path.write_text(
+        "<FictionBook><body><section><poem>"
+        "<stanza><v>Ветер веет,</v><p>    Тихо,</p></stanza>"
+        "<stanza><p>        Свет ложится на порог.</p></stanza>"
+        "</poem></section></body></FictionBook>",
+        encoding="utf-8",
+    )
+
+    result = service.extract_poems_from_file(path)
+    poem, = result.poems
+    assert [[line.source.start_line for line in stanza] for stanza in poem.stanzas] == [[1, 2], [3]]
+    assert [[ref.start_line for ref in group] for group in poem.line_groups] == [[1, 2], [3]]
+
+
+def test_fb2_fallback_keeps_poem_metadata_without_tagged_candidate(service, tmp_path):
+    path = tmp_path / "metadata-without-v.fb2"
+    path.write_text(
+        "<FictionBook><body><section><poem><title><p>Январь</p></title>"
+        "<stanza><p>Снег летит у фонаря,</p><p>Сад уснул до января.</p></stanza>"
+        "<text-author>Анна Лесная</text-author><text-author>Перевод: Лев Речной</text-author>"
+        "<date value='2024-01-01'>Январь 2024</date>"
+        "</poem></section></body></FictionBook>",
+        encoding="utf-8",
+    )
+
+    section, = read_fb2(path, ArchiveLimits())
+    assert not section.candidates
+    result = service.extract_poems_from_file(path)
+    poem, = result.poems
+    assert (poem.title, poem.author, poem.translator, poem.year) == (
+        "Январь", "Анна Лесная", "Лев Речной", 2024,
+    )
+
+
 def test_prose_only_returns_success_with_no_warnings(service):
     result = service.extract_poems_from_file(_TAGGED / "prose.fb2")
     assert result.status == Status.OK

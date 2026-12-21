@@ -250,9 +250,12 @@ def _classify(rows: list[_Row], features: dict[str, float],
             if grammar.connected_phrase:
                 return "verse", "connected_word_by_word_verse"
             if (n == 2 and all(row.words == 1 for row in rows)
-                    and rows[0].line.source.format == SourceFormat.RAW_TEXT
                     and not rows[0].terminal and grammar.subject_verb_pair):
-                return "verse", "short_couplet"
+                source_format = rows[0].line.source.format
+                if source_format == SourceFormat.RAW_TEXT or (
+                    source_format == SourceFormat.FB2 and features["verse_hint"] == 1.0
+                ):
+                    return "verse", "short_couplet"
         features["is_enumeration"] = 1.0
         return "prose", "enumeration"
     if prosody is not None:

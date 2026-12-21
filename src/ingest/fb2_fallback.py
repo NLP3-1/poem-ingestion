@@ -21,7 +21,11 @@ def _marked_poems(lines: list[Line], detected: list[Poem], tagged: Poem | None) 
     if tagged is not None and _line_refs([tagged]) == _line_refs(detected):
         return [tagged]
 
-    title = next((str(line.hints["poem_title"]) for line in lines if "poem_title" in line.hints), None)
+    hints = lines[0].hints
+    title = hints.get("poem_title")
+    author = tagged.author if tagged is not None else hints.get("poem_author")
+    translator = tagged.translator if tagged is not None else hints.get("poem_translator")
+    year = tagged.year if tagged is not None else hints.get("poem_year")
     recovered: list[Poem] = []
     for poem in detected:
         # K2 видит соседние строки как цельный блок. Разделяем его по
@@ -31,13 +35,24 @@ def _marked_poems(lines: list[Line], detected: list[Poem], tagged: Poem | None) 
             for stanza in poem.stanzas
             for _, part in groupby(stanza, key=lambda line: line.hints.get("stanza_index"))
         ]
+        line_groups = poem.line_groups
+        if line_groups is not None:
+            stanza_by_line = {
+                line.source: index for index, stanza in enumerate(stanzas) for line in stanza
+            }
+            line_groups = [
+                list(part)
+                for group in line_groups
+                for _, part in groupby(group, key=stanza_by_line.__getitem__)
+            ]
         recovered.append(replace(
             poem,
             stanzas=stanzas,
-            title=title or poem.title,
-            author=tagged.author if tagged is not None else poem.author,
-            translator=tagged.translator if tagged is not None else poem.translator,
-            year=tagged.year if tagged is not None else poem.year,
+            line_groups=line_groups,
+            title=title if isinstance(title, str) else poem.title,
+            author=author if isinstance(author, str) else poem.author,
+            translator=translator if isinstance(translator, str) else poem.translator,
+            year=year if type(year) is int else poem.year,
         ))
     return recovered
 
