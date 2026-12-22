@@ -112,13 +112,21 @@ def _add_poem(section: Fb2Section, poem: ET.Element) -> None:
         return
 
     title, author, translator, date = _poem_metadata(poem)
-    if title:
-        section.lines[poem_start_line - 1].hints["poem_title"] = title
+    year_match = re.search(r"(?<!\d)(\d{4})(?!\d)", date or "")
+    year = int(year_match[1]) if year_match else None
+    hints = section.lines[poem_start_line - 1].hints
+    for key, value in (
+        ("poem_title", title),
+        ("poem_author", author),
+        ("poem_translator", translator),
+        ("poem_year", year),
+    ):
+        if value is not None:
+            hints[key] = value
     if not stanzas:
         return
 
     first, last = stanzas[0][0], stanzas[-1][-1]
-    year = re.search(r"(?<!\d)(\d{4})(?!\d)", date or "")
     if date:
         first.hints["date"] = date
     section.candidates.append(Poem(
@@ -127,7 +135,7 @@ def _add_poem(section: Fb2Section, poem: ET.Element) -> None:
         title=title,
         author=author,
         translator=translator,
-        year=int(year[1]) if year else None,
+        year=year,
     ))
 
 

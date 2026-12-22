@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+  <body>
+    <section>
+      <poem>
+        <title><p>Зима</p></title>
+        <stanza>
+          <v>Снег летит у фонаря,</v>
+          <v>Сад уснул до января.</v>
+        </stanza>
+      </poem>
+      <poem>
+        <title><p>На вокзале</p></title>
+        <stanza>
+          <v>До следующего поезда оставалось почти два часа.</v>
+          <v>Мария решила подождать у знакомых и по дороге купила хлеб.</v>
+        </stanza>
+      </poem>
+      <p>Тихо вечер догорает,</p>
+      <p>Свет ложится на порог.</p>
+      <p>Ветер листья поднимает,</p>
+      <p>Сад укрылся между строк.</p>
+    </section>
+  </body>
+</FictionBook>
