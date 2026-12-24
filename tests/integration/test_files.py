@@ -298,7 +298,10 @@ def test_valid_formats_with_unconfigured_readers_return_explicit_errors(tmp_path
     fb2 = tmp_path / "poem.fb2"
     fb2.write_bytes(_FB2)
 
-    for path in (docx, fb2):
-        result = extract_poems_from_file(path)
+    results = (
+        extract_poems_from_file(docx),
+        IngestService(read_fb2=None).extract_poems_from_file(fb2),
+    )
+    for result in results:
         assert result.status == Status.ERROR
         assert result.errors[0].code == "handler_unavailable"
