@@ -5,8 +5,6 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import pytest
 
 from ingest import IngestService
-from ingest.detector import find_poems
-from ingest.fb2_fallback import extract_fb2
 from ingest.fb2_reader import read_fb2
 from ingest.models import ArchiveLimits, SourceFormat, SourceRef, Status
 
@@ -18,8 +16,7 @@ _TAGGED = _FB2 / "tagged"
 
 @pytest.fixture(scope="module")
 def service():
-    # Те же зависимости получает файловый диспетчер при сборке модуля 3.1.
-    return IngestService(read_fb2=read_fb2, extract_fb2=extract_fb2, detector=find_poems)
+    return IngestService()
 
 
 @pytest.mark.parametrize(("filename", "expected"), [

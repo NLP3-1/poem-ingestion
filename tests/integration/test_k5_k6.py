@@ -6,7 +6,6 @@ import pytest
 from ingest import IngestService
 from ingest.fb2_reader import read_fb2
 from ingest.models import ArchiveLimits, Document, ExtractionResult, InputKind, PoemMetadata, QueryResult, SourceFormat, Status
-from ingest.paste import classify_input, submit_poem
 
 
 _BOOKS = Path(__file__).resolve().parents[2] / "samples" / "fb2" / "tagged"
@@ -78,8 +77,6 @@ def test_service_discards_partial_result_on_broken_xml(tmp_path):
 def test_suggest_poem_then_accept_same_couplet_with_metadata():
     text = "Тихо вечер догорает,\r\n\tСвет ложится на порог."
     service = IngestService(
-        submit_poem=submit_poem,
-        classify_input=classify_input,
         submit_rhyme=lambda text, *, confirmed=False: QueryResult(Status.NEEDS_INPUT),
     )
     hint = service.submit_text(text, InputKind.RHYME)
@@ -96,7 +93,7 @@ def test_suggest_poem_then_accept_same_couplet_with_metadata():
 
 @pytest.mark.parametrize(("raw", "suggestion"), [("кровь — любовь", InputKind.RHYME), ("снег", InputKind.WORD)])
 def test_no_automatic_mode_switch(raw, suggestion):
-    result = IngestService(submit_poem=submit_poem, classify_input=classify_input).submit_text(raw, InputKind.POEM)
+    result = IngestService().submit_text(raw, InputKind.POEM)
     assert result.status == Status.NEEDS_INPUT
     assert result.original_text == raw
     assert result.recommended_mode == suggestion
