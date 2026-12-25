@@ -299,7 +299,7 @@ def test_valid_formats_with_unconfigured_readers_return_explicit_errors(tmp_path
     fb2.write_bytes(_FB2)
 
     results = (
-        extract_poems_from_file(docx),
+        IngestService(read_docx=None).extract_poems_from_file(docx),
         IngestService(read_fb2=None).extract_poems_from_file(fb2),
     )
     for result in results:

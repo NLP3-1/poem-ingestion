@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
-from . import fb2_fallback, fb2_reader, paste
+from . import docx_reader, fb2_fallback, fb2_reader, paste
 from .detector import find_poems
 from .file_validation import validate_upload
 from .models import (
@@ -47,7 +47,7 @@ def _ignore_event(_event: RequestEvent) -> None:
 class IngestService:
     limits: ArchiveLimits = field(default_factory=ArchiveLimits)
     detector: Detector = find_poems
-    read_docx: DocumentReader | None = None
+    read_docx: DocumentReader | None = docx_reader.read_docx
     read_fb2: Fb2Reader | None = fb2_reader.read_fb2
     extract_fb2: Fb2Extractor | None = fb2_fallback.extract_fb2
     submit_poem: PoemSubmitter | None = paste.submit_poem
