@@ -4,7 +4,7 @@ from collections.abc import Collection, Iterator
 from io import BytesIO
 from lzma import LZMAError
 from pathlib import Path
-from posixpath import normpath, splitext
+from posixpath import join, normpath, splitext
 from typing import BinaryIO
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
@@ -93,10 +93,11 @@ def _xml_elements(
     yield from target.elements
 
 
-def _docx_main_part(stream: BinaryIO, max_bytes: int) -> str:
-    parts: list[str] = []
+def _docx_related_parts(
+    stream: BinaryIO, max_bytes: int, relation_types: Collection[str], *, source_dir: str = ""
+) -> Iterator[str]:
     for tag, attributes in _xml_elements(stream, {_RELATIONSHIPS + "Relationships"}, max_bytes):
-        if tag != _RELATIONSHIPS + "Relationship" or attributes.get("Type") not in _OFFICE_DOCUMENT_RELATIONS:
+        if tag != _RELATIONSHIPS + "Relationship" or attributes.get("Type") not in relation_types:
             continue
         if attributes.get("TargetMode", "Internal") != "Internal":
             raise _InvalidXml
@@ -105,11 +106,15 @@ def _docx_main_part(stream: BinaryIO, max_bytes: int) -> str:
             raise _InvalidXml
         if "\\" in target.path or target.path.endswith("/"):
             raise _InvalidXml
-        part = normpath(target.path.removeprefix("/"))
+        path = target.path
+        part = normpath(path[1:] if path.startswith("/") else join(source_dir, path))
         if part in (".", "..") or part.startswith(("/", "../")):
             raise _InvalidXml
-        parts.append(part)
+        yield part
 
+
+def _docx_main_part(stream: BinaryIO, max_bytes: int) -> str:
+    parts = list(_docx_related_parts(stream, max_bytes, _OFFICE_DOCUMENT_RELATIONS))
     if len(parts) != 1:
         raise _InvalidXml
     return parts[0]
