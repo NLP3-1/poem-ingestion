@@ -19,6 +19,8 @@ _LIST = re.compile(r"^(?:\d+[.)]|[•*]|[-–—])\s+")
 _TERMINAL = (".", "!", "?", "…")
 _TITLE_STYLES = ("heading", "title", "заголовок", "название")
 _VERSE_STYLES = ("verse", "poem", "poetry", "стих")
+_PROSE_STYLES = ("prose", "проза")
+_STYLE_MARKERS = _TITLE_STYLES + _VERSE_STYLES + _PROSE_STYLES
 _SHORT_FRAGMENT_WORDS = 3
 
 
@@ -145,13 +147,20 @@ def _row(line: Line) -> _Row:
         russian_words += bool(_RUSSIAN_WORD.fullmatch(match.group()))
     hints = line.hints
     style = str(hints.get("style", "")).casefold()
+    base_styles = hints.get("base_styles")
+    if isinstance(base_styles, str) and not any(marker in style for marker in _STYLE_MARKERS):
+        style = next(
+            (name for name in base_styles.casefold().splitlines()
+             if any(marker in name for marker in _STYLE_MARKERS)),
+            "",
+        )
     tag = str(hints.get("tag", "")).casefold().rsplit("}", 1)[-1].rsplit("/", 1)[-1].rsplit(":", 1)[-1]
     title_hint = (hints.get("is_title") is True or hints.get("title") is True
                   or tag == "title" or any(value in style for value in _TITLE_STYLES))
     verse_line_hint = hints.get("is_verse") is True or any(value in style for value in _VERSE_STYLES)
     # FB2 tags are structural evidence and may contain either verse or prose.
     verse_hint = verse_line_hint or tag in {"v", "stanza", "poem"} or hints.get("is_poem") is True
-    prose_hint = hints.get("is_prose") is True or "prose" in style or "проза" in style
+    prose_hint = hints.get("is_prose") is True or any(value in style for value in _PROSE_STYLES)
     indent = line.indent or line.text[:len(line.text) - len(line.text.lstrip(" \t"))]
     return _Row(line, text, count, ending, len(indent.expandtabs(4)),
                 text.rstrip('»”\"\')]').endswith(_TERMINAL), bool(_LIST.match(text)),

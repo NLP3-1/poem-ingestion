@@ -2,6 +2,7 @@ from zipfile import ZipFile
 
 import pytest
 
+from ingest import extract_poems_from_file
 from ingest.docx_reader import read_docx
 from ingest.models import SourceFormat, SourceRef
 from scripts.make_docx_samples import VERSE, make_samples, write_docx
@@ -37,6 +38,62 @@ def test_title_and_file_properties(samples):
     assert doc.metadata["author"] == "Редактор"
     assert doc.metadata["created"].startswith("2026")
     assert doc.metadata["filename"] == "title.docx"
+
+
+@pytest.mark.parametrize("target", ["../styles/alternate.xml", "/styles/alternate.xml"])
+def test_read_docx_resolves_linked_styles_part(samples, target):
+    path = samples / "linked-styles.docx"
+    with ZipFile(samples / "title.docx") as original, ZipFile(path, "w") as doc:
+        for part in original.namelist():
+            data = original.read(part)
+            if part == "[Content_Types].xml":
+                data = data.replace(b"/word/styles.xml", b"/styles/alternate.xml")
+            elif part == "word/_rels/document.xml.rels":
+                data = data.replace(b'Target="styles.xml"', f'Target="{target}"'.encode())
+            elif part == "word/styles.xml":
+                part = "styles/alternate.xml"
+            doc.writestr(part, data)
+
+    title = read_docx(path).document.lines[0]
+    assert title.hints["style"] == "Title"
+    assert title.hints["alignment"] == "center"
+    assert title.hints["font_size_pt"] == 16
+
+
+def test_nested_title_style_preserves_formatting_and_title(samples):
+    path = samples / "inherited-title.docx"
+    with ZipFile(samples / "title.docx") as original, ZipFile(path, "w") as doc:
+        for part in original.namelist():
+            data = original.read(part)
+            if part == "word/document.xml":
+                data = data.replace(b'w:val="PoemTitle"', b'w:val="CustomTitle"')
+            elif part == "word/styles.xml":
+                data = data.replace(
+                    b"</w:styles>",
+                    b'<w:style w:type="paragraph" w:styleId="Derived">'
+                    b'<w:name w:val="Derived"/><w:basedOn w:val="PoemTitle"/>'
+                    b'<w:rPr><w:sz w:val="36"/></w:rPr></w:style>'
+                    b'<w:style w:type="paragraph" w:styleId="CustomTitle">'
+                    b'<w:name w:val="Personal"/><w:basedOn w:val="Derived"/>'
+                    b'<w:pPr><w:jc w:val="left"/></w:pPr></w:style></w:styles>',
+                )
+            doc.writestr(part, data)
+
+    title = read_docx(path).document.lines[0]
+    assert title.hints["style"] == "Personal"
+    assert title.hints["alignment"] == "left"
+    assert title.hints["font_size_pt"] == 18
+    assert title.hints["bold"] is True
+    poem, = extract_poems_from_file(path).poems
+    assert poem.title == "Дорога"
+    assert poem.stanzas[0][0].text == VERSE[0]
+
+
+def test_nonbreaking_hyphen_is_preserved(tmp_path):
+    path = tmp_path / "hyphen.docx"
+    write_docx(path, "<w:p><w:r><w:t>Кто</w:t><w:noBreakHyphen/><w:t>то</w:t></w:r></w:p>")
+    line, = read_docx(path).document.lines
+    assert line.text == "Кто‑то"
 
 
 def test_runs_tabs_breaks_and_page_number(tmp_path):

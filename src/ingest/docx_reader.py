@@ -2,14 +2,20 @@
 
 from collections import defaultdict
 from pathlib import Path
-from posixpath import dirname, join
+from posixpath import basename, dirname, join
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 from zlib import error as ZlibError
 
-from .file_validation import _WORD_DOCUMENT_TAGS, _InvalidXml, _docx_main_part
+from .file_validation import _WORD_DOCUMENT_TAGS, _InvalidXml, _docx_main_part, _docx_related_parts
 from .models import ArchiveLimits, Document, Line, Message, ReadResult, SourceFormat, SourceRef
 from .ports import ReadError
+
+
+_STYLE_RELATIONS = {
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles",
+    "http://purl.oclc.org/ooxml/officeDocument/relationships/styles",
+}
 
 
 def _properties(element: ET.Element) -> dict:
@@ -48,16 +54,52 @@ def _short_tags(root: ET.Element, namespace: str) -> ET.Element:
     return root
 
 
-def _styles(archive, part, namespace):
-    if part not in archive.namelist():
+def _styles(archive: ZipFile, main_part: str, namespace: str) -> dict[str, dict]:
+    directory = dirname(main_part)
+    relationships = join(directory, "_rels", basename(main_part) + ".rels")
+    names = archive.namelist()
+    targets = []
+    if relationships in names:
+        with archive.open(relationships) as stream:
+            targets = list(_docx_related_parts(
+                stream, ArchiveLimits().max_unpacked_bytes, _STYLE_RELATIONS, source_dir=directory
+            ))
+    if len(targets) > 1:
+        raise _InvalidXml
+    part = targets[0] if targets else join(directory, "styles.xml")
+    if not targets and part not in names:
         return {}
-    styles = {}
+
+    definitions = {}
+    parents = {}
     root = ET.fromstring(archive.read(part))
     for style in _short_tags(root, namespace).findall("style"):
         key = style.get("styleId", "")
         name = style.find("name")
-        styles[key] = _properties(style)
-        styles[key]["style"] = name.get("val", key) if name is not None else key
+        definitions[key] = _properties(style)
+        definitions[key]["style"] = name.get("val", key) if name is not None else key
+        parent = style.find("basedOn")
+        parents[key] = parent.get("val", "") if parent is not None else ""
+
+    styles = {}
+    for key in definitions:
+        chain = []
+        seen = set()
+        current = key
+        while current in definitions and current not in styles:
+            if current in seen:
+                raise _InvalidXml
+            seen.add(current)
+            chain.append(current)
+            current = parents[current]
+        for item in reversed(chain):
+            inherited = styles.get(parents[item], {})
+            hints = inherited | definitions[item]
+            if inherited:
+                base_name = inherited["style"]
+                base_styles = inherited.get("base_styles", "")
+                hints["base_styles"] = f"{base_name}\n{base_styles}".rstrip("\n")
+            styles[item] = hints
     return styles
 
 
@@ -86,6 +128,8 @@ def _paragraph(paragraph: ET.Element, styles: dict):
                 pieces.append(item.text.replace("\r", "").replace("\n", " "))
             elif item.tag == "tab":
                 pieces.append("\t")
+            elif item.tag == "noBreakHyphen":
+                pieces.append("\u2011")
             elif item.tag == "cr" or (item.tag == "br" and item.get("type", "textWrapping") == "textWrapping"):
                 yield "".join(pieces), hints
                 pieces = []
@@ -175,7 +219,7 @@ def read_docx(path: Path) -> ReadResult:
             body = _short_tags(root, namespace).find("body")
             if body is None:
                 raise ValueError
-            styles = _styles(archive, join(dirname(part), "styles.xml"), namespace)
+            styles = _styles(archive, part, namespace)
             lines = _lines(body, styles, warnings)
             metadata = _metadata(archive, path)
     except FileNotFoundError:
