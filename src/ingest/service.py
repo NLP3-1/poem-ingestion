@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
-from . import docx_reader, fb2_fallback, fb2_reader, paste
+from . import docx_reader, fb2_fallback, fb2_reader, paste, queries
 from .detector import find_poems
 from .file_validation import validate_upload
 from .models import (
@@ -52,8 +52,8 @@ class IngestService:
     extract_fb2: Fb2Extractor | None = fb2_fallback.extract_fb2
     submit_poem: PoemSubmitter | None = paste.submit_poem
     classify_input: InputClassifier | None = paste.classify_input
-    submit_rhyme: RhymeSubmitter | None = None
-    submit_word: WordSubmitter | None = None
+    submit_rhyme: RhymeSubmitter | None = queries.submit_rhyme
+    submit_word: WordSubmitter | None = queries.submit_word
     lookup_word: WordLookup | None = None
     record_event: RequestRecorder = _ignore_event
 

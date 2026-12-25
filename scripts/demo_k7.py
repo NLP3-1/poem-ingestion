@@ -6,17 +6,12 @@ from dataclasses import asdict
 
 from ingest import IngestService
 from ingest.models import InputKind
-from ingest.queries import submit_rhyme, submit_word
 
 
 def main() -> None:
     # Это только фикстура. Реальный lookup_word передаст команда словаря.
     dictionary = {"москва", "кровь", "любовь", "кто-то"}
-    service = IngestService(
-        submit_rhyme=submit_rhyme,
-        submit_word=submit_word,
-        lookup_word=dictionary.__contains__,
-    )
+    service = IngestService(lookup_word=dictionary.__contains__)
     examples = [
         ("кровь — любовь", InputKind.RHYME, False),
         ("Москва — тоска", InputKind.RHYME, False),
