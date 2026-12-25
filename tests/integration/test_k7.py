@@ -7,7 +7,6 @@ import pytest
 
 from ingest import IngestService
 from ingest.models import ExtractionResult, InputKind, QueryResult, RhymeInput, Status, WordInput
-from ingest.queries import submit_rhyme, submit_word
 
 
 _MODES = json.loads(
@@ -15,13 +14,9 @@ _MODES = json.loads(
 )
 
 
-def _service(**kwargs):
-    return IngestService(submit_rhyme=submit_rhyme, submit_word=submit_word, **kwargs)
-
-
 @pytest.mark.parametrize("case", _MODES, ids=lambda case: case["mode"])
 def test_k7_mode_hints_use_shared_k6_examples(case):
-    service = _service(lookup_word=lambda _: False)
+    service = IngestService(lookup_word=lambda _: False)
     expected = InputKind(case["mode"])
     initial = InputKind.WORD if expected == InputKind.RHYME else InputKind.RHYME
     hint = service.submit_text(case["text"], initial)
@@ -41,7 +36,7 @@ def test_k7_mode_hints_use_shared_k6_examples(case):
 
 def test_real_rhyme_handler_confirmation_and_request_events():
     events = []
-    service = _service(record_event=events.append)
+    service = IngestService(record_event=events.append)
     pending = service.submit_text("Москва́ — тоска́", InputKind.RHYME)
     assert isinstance(pending, QueryResult)
     assert pending.status == Status.NEEDS_INPUT
@@ -58,7 +53,7 @@ def test_real_rhyme_handler_confirmation_and_request_events():
 
 
 def test_user_can_correct_capitalization_before_resubmitting():
-    service = _service(lookup_word=lambda _: False)
+    service = IngestService(lookup_word=lambda _: False)
     pending = service.submit_text("Кто-то!", InputKind.WORD)
     assert pending.status == Status.NEEDS_INPUT
     accepted = service.submit_text("кто-то!", InputKind.WORD)
@@ -75,7 +70,7 @@ def test_real_word_handler_uses_dictionary_before_confirmation(known):
         lookups.append(key)
         return known
 
-    service = _service(lookup_word=lookup)
+    service = IngestService(lookup_word=lookup)
     pending = service.submit_text("Москва", InputKind.WORD)
     assert lookups == ["москва"]
     assert pending.status == (Status.OK if known else Status.NEEDS_INPUT)
@@ -91,7 +86,7 @@ def test_couplet_is_offered_to_k6_and_real_detector_after_mode_change(mode):
     def lookup(_key):
         pytest.fail("Двустишие не передается в словарь")
 
-    service = _service(lookup_word=lookup)
+    service = IngestService(lookup_word=lookup)
     hint = service.submit_text(text, mode)
     assert hint.status == Status.NEEDS_INPUT
     assert hint.original_text == text
@@ -105,7 +100,7 @@ def test_couplet_is_offered_to_k6_and_real_detector_after_mode_change(mode):
 
 
 def test_two_words_can_be_resubmitted_as_rhyme():
-    service = _service(lookup_word=lambda _: False)
+    service = IngestService(lookup_word=lambda _: False)
     hint = service.submit_text("кровь любовь", InputKind.WORD)
     assert hint.status == Status.NEEDS_INPUT
     assert hint.recommended_mode == InputKind.RHYME
@@ -120,7 +115,7 @@ def test_wrapped_rhyme_stays_in_rhyme_mode(text):
     def lookup(_key):
         pytest.fail("Слова рифмы не передаются в словарь")
 
-    service = _service(lookup_word=lookup)
+    service = IngestService(lookup_word=lookup)
     hint = service.submit_text(text, InputKind.WORD)
     assert hint.status == Status.NEEDS_INPUT
     assert hint.recommended_mode == InputKind.RHYME
@@ -138,7 +133,7 @@ def test_real_word_handler_logs_dictionary_outage():
     def lookup(_key):
         raise TimeoutError
 
-    result = _service(lookup_word=lookup, record_event=events.append).submit_text("Москва", InputKind.WORD)
+    result = IngestService(lookup_word=lookup, record_event=events.append).submit_text("Москва", InputKind.WORD)
     assert result.status == Status.ERROR
     assert result.errors[0].code == "dictionary_unavailable"
     assert events[-1].errors == tuple(result.errors)
