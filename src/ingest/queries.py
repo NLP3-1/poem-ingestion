@@ -1,6 +1,7 @@
 """K7а/K7б: приём рифмы и слова через общие контракты 3.1."""
 
 import re
+from unicodedata import combining, normalize
 
 from .models import InputKind, Message, QueryResult, RhymeInput, Status, WordInput
 from .paste import classify_input
@@ -22,21 +23,26 @@ class _InvalidWord(ValueError):
 
 def _parse_word(text: str) -> WordInput:
     original = _WORD_EDGES.sub("", text)
-    plain = original.replace(_STRESS, "")
+    marked = original.replace("\u0341", _STRESS)
+    plain = normalize("NFC", marked.replace(_STRESS, ""))
     if not _WORD.fullmatch(plain):
         raise _InvalidWord(
             "invalid_word",
             "Введите слово на русской кириллице; дефис допустим только внутри слова.",
         )
     stress_index = None
-    if _STRESS in original:
-        position = original.index(_STRESS)
-        if original.count(_STRESS) != 1 or position == 0 or original[position - 1] not in _VOWELS:
+    if _STRESS in marked:
+        position = marked.index(_STRESS)
+        prefix = normalize("NFC", marked[:position])
+        if marked.count(_STRESS) != 1 or not prefix or prefix[-1] not in _VOWELS:
             raise _InvalidWord(
                 "invalid_stress",
                 "Укажите одно ударение знаком ◌́ сразу после ударной гласной.",
             )
+        # The index points to the vowel in the original spelling.
         stress_index = position - 1
+        while combining(marked[stress_index]):
+            stress_index -= 1
     return WordInput(original, plain.casefold(), stress_index)
 
 
@@ -54,12 +60,24 @@ def _prompt(
 
 
 def _poem_hint(text: str) -> QueryResult | None:
-    if classify_input(text) == InputKind.POEM:
-        return _prompt(
-            text, "try_poem", "Введено несколько строк. Перейдите в режим стихотворения.",
-            mode=InputKind.POEM,
-        )
-    return None
+    if classify_input(text) != InputKind.POEM:
+        return None
+
+    # An explicit rhyme separator takes precedence over line wrapping.
+    parts = _SEPARATOR.split(text.strip())
+    if len(parts) > 1:
+        try:
+            for part in parts:
+                _parse_word(part)
+        except _InvalidWord:
+            pass
+        else:
+            return None
+
+    return _prompt(
+        text, "try_poem", "Введено несколько строк. Перейдите в режим стихотворения.",
+        mode=InputKind.POEM,
+    )
 
 
 def _capitalized(word: WordInput) -> bool:

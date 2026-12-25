@@ -115,6 +115,23 @@ def test_two_words_can_be_resubmitted_as_rhyme():
     assert accepted.value == RhymeInput([WordInput("кровь", "кровь"), WordInput("любовь", "любовь")])
 
 
+@pytest.mark.parametrize("text", ["кровь,\nлюбовь", "кровь /\r\nлюбовь", "кровь —\n\tлюбовь"])
+def test_wrapped_rhyme_stays_in_rhyme_mode(text):
+    def lookup(_key):
+        pytest.fail("Слова рифмы не передаются в словарь")
+
+    service = _service(lookup_word=lookup)
+    hint = service.submit_text(text, InputKind.WORD)
+    assert hint.status == Status.NEEDS_INPUT
+    assert hint.recommended_mode == InputKind.RHYME
+    assert hint.original_text == text
+
+    result = service.submit_text(hint.original_text, hint.recommended_mode)
+    assert result.status == Status.OK
+    assert result.value == RhymeInput([WordInput("кровь", "кровь"), WordInput("любовь", "любовь")])
+    assert result.original_text == text
+
+
 def test_real_word_handler_logs_dictionary_outage():
     events = []
 
